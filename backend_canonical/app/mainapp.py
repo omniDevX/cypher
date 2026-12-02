@@ -2,11 +2,13 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp
 from app.api import rou
 
 logger = logging.getLogger("app.main")
 
-def create_app() -> FastAPI:
+def create_app() -> ASGIApp:
+# def create_app() -> FastAPI:
     app = FastAPI(docs_url="/swagger",)
 
     app.add_middleware(

@@ -7,3 +7,4 @@ Relationships - The connections between nodes
 LabelsA tag on a node that groups it with other nodes of the same kind. A node can carry more than one. - Categories or types for nodes
 PropertiesA named value stored on a node or a relationship. - The attributes of nodes and relationships
 
+CALL db.schema.visualization()
