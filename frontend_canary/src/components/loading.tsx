@@ -39,9 +39,7 @@ export async function loadBorrowerProfile(
     if (!borrowerId) return
 
     try {
-        const response = await fetch(
-            `${API_BASE}/loan/borrowers/${encodeURIComponent(borrowerId)}`,
-        )
+        const response = await fetch(`${API_BASE}/loan/borrowers/${encodeURIComponent(borrowerId)}`,)
         if (!response.ok) throw new Error(await response.text())
 
         const rows = await response.json() as BorrowerProfileResponse[]

@@ -1,9 +1,8 @@
-Senior Full-Stack Engineer (Knowledge Graph Platform) 
+Senior Full-Stack Engineer (Knowledge Graph Platform)
 
-You will build the application layer of a *knowledge graph platform* for a Tier-1 North American bank's data governance team. The platform turns legacy SQL code into business-readable lineage, links data elements and critical data elements (CDEs) to an industry ontology (FIBO), and lets business, data governance and technical users explore, enrich and govern that knowledge through a web app, chat and APIs for AI agents.
+You will build the application layer of a *knowledge graph platform* for a Tier-1 North American bank's data governance team. The platform turns legacy SQL code into business-readable *lineage*, links data elements and critical data elements (CDEs) to an industry ontology (FIBO), and lets business, data governance and technical users explore, enrich and govern that knowledge through a web app, chat and APIs for AI agents.
 
 You will own both sides of the application: the backend services and pipelines, and the front end users work in. Every edit made in the UI has to flow through governed backend pipelines, so strong software engineering matters as much as AI experience.
-
 
 Responsibilities
 • Design and build Python backend services and REST/Fast APIs, including event-driven pipelines that react to UI edits (re-validation, re-indexing, impact analysis).
@@ -23,7 +22,6 @@ Must have
 • Hands-on experience integrating LLMs into applications: prompt design, structured or JSON outputs, retrieval, and handling non-deterministic outputs safely.
 • Solid engineering practice: clean architecture, automated testing, code review, Git, CI/CD and containerisation (Docker; Kubernetes a plus).
 • Experience shipping software into regulated or enterprise environments with SSO, access control and audit requirements.
-
 
 Nice to have
 • Neo4j or another graph database (Cypher, graph data modelling).
