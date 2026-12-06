@@ -4,8 +4,8 @@ from functools import cache
 class _Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env",env_file_encoding="utf-8",extra="ignore",)
 
-    APP_NAME = "Ontology Knowledge Graph"
-    DEBUG = True
+    APP_NAME: str = "Ontology Knowledge Graph"
+    DEBUG: bool = True
 
     PG_URL: str = ""
     DB_CONNECT_TIMEOUT_SEC: int = 10
