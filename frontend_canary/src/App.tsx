@@ -111,7 +111,7 @@ function App() {
                 <div className="brand-block">
                     <strong className="brand">Knowledge Graph</strong>
                     <span className="brand-version" title="Application version and deployment commit">
-                        v112301
+                        v1206
                     </span>
                 </div>
                 <textarea
