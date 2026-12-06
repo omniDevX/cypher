@@ -7,6 +7,7 @@ import uuid
 import sqlite3
 from abc import ABC, abstractmethod
 
+
 class RelationType(str, Enum):
     """关系类型枚举"""
     IS_A = "is_a"  # 继承关系
