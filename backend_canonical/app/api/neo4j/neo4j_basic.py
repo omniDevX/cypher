@@ -8,14 +8,14 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
 
-from app.config.fibo_connector import FiboConnector
+from app.db.conn.conn_fibo_graph import FiboGraphConnector
 from app.config import get_settings_singleton
 
 neo4jRou = APIRouter()
-neo4jconn = FiboConnector()
+neo4jconn = FiboGraphConnector()
 logger = logging.getLogger("app.http")
 settings = get_settings_singleton()
-pg_url = os.getenv("PG_URL") or os.getenv("DATABASE_URL") or settings.TOO_SB_DB
+pg_url = os.getenv("PG_URL") or os.getenv("DATABASE_URL") or settings.PG_URL
 if pg_url.startswith("postgresql+asyncpg://"):
     pg_url = pg_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
 pg_engine = create_engine(pg_url, pool_pre_ping=True)
