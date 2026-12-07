@@ -6,6 +6,7 @@ settings = get_settings_singleton()
 PG_URL = (settings.PG_URL or "").strip()
 if not PG_URL: raise RuntimeError("DB URL is not set.")
 
+
 pg_engine = create_async_engine(
     PG_URL,
     pool_pre_ping=True,

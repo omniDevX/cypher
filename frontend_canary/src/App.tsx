@@ -155,9 +155,7 @@ function App() {
                         href="#sql-lineage-owl"
                         onClick={() => setActivePage('sql-lineage-owl')}
                     >SQL Lineage OWL</a>
-                    <a className="nav-link" href="#govern">Govern</a>
-                    <a className="nav-link" href="#chat">Chat</a>
-                    <a className="nav-link" href="#admin">Admin</a>
+                    
                 </nav>
 
                 <main className="content">
