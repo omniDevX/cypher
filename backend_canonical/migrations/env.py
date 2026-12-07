@@ -8,12 +8,12 @@ from dotenv import load_dotenv
 
 config = context.config
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-database_url = os.getenv("PG_URL") or os.getenv("DATABASE_URL")
+database_url = os.getenv("PG_PSYCOPG2") or os.getenv("DATABASE_URL")
 if database_url:
     # Escape percent signs because ConfigParser treats them as interpolation markers.
     config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 else:
-    raise RuntimeError("Set PG_URL (or DATABASE_URL) in ontology_knowledgegraph/.env")
+    raise RuntimeError("Set PG_PSYCOPG2 (or DATABASE_URL) in ontology_knowledgegraph/.env")
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

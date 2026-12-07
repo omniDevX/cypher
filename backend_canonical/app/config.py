@@ -8,7 +8,7 @@ class _Settings(BaseSettings):
     APP_NAME: str = "Ontology Knowledge Graph"
     DEBUG: bool = True
 
-    PG_URL: str = ""
+    PG_PSYCOPG2: str = ""
     DB_CONNECT_TIMEOUT_SEC: int = 10
     DB_COMMAND_TIMEOUT_SEC: int = 20
     DB_POOL_TIMEOUT_SEC: int = 10

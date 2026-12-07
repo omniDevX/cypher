@@ -15,10 +15,10 @@ neo4jRou = APIRouter()
 neo4jconn = FiboGraphConnector()
 logger = logging.getLogger("app.http")
 settings = get_settings_singleton()
-pg_url = os.getenv("PG_URL") or os.getenv("DATABASE_URL") or settings.PG_URL
-if pg_url.startswith("postgresql+asyncpg://"):
-    pg_url = pg_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
-pg_engine = create_engine(pg_url, pool_pre_ping=True)
+PG_PSYCOPG2 = os.getenv("PG_PSYCOPG2") or os.getenv("DATABASE_URL") or settings.PG_PSYCOPG2
+if PG_PSYCOPG2.startswith("postgresql+asyncpg://"):
+    PG_PSYCOPG2 = PG_PSYCOPG2.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
+pg_engine = create_engine(PG_PSYCOPG2, pool_pre_ping=True)
 
 class CypherRequest(BaseModel):
     cypher: str

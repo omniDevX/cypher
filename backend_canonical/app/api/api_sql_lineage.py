@@ -17,11 +17,11 @@ from app.sql_lineage_parser import PROJECT_ROOT, load_sql_lineage, parse_sql_lin
 sqlLineageRouter = APIRouter(prefix="/sql-lineage", tags=["SQL Lineage"])
 MODEL_PATH = PROJECT_ROOT / "fibo" / "loan" / "neo4j_importer_model.json"
 
-database_url = os.getenv("PG_URL") 
+database_url = os.getenv("PG_PSYCOPG2") 
 if not database_url:
     from app.config import get_settings_singleton
 
-    database_url = get_settings_singleton().PG_URL
+    database_url = get_settings_singleton().PG_PSYCOPG2
 if database_url.startswith("postgresql+asyncpg://"):
     database_url = database_url.replace(
         "postgresql+asyncpg://", "postgresql+psycopg2://", 1
