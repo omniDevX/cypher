@@ -1,8 +1,9 @@
 import json
+from pathlib import Path
 from functools import lru_cache
 from importlib.resources import files
 
-LOAN_MODEL_PATH = files("app.db").joinpath("neo4j_importer_model.json")
+LOAN_MODEL_PATH = Path(__file__).resolve().parents[3] / "fibo" / "loan" / "neo4j_importer_model.json"
 
 @lru_cache(maxsize=1)
 def _load(mtime_ns: int) -> dict[str, list[dict[str, str]]]:
