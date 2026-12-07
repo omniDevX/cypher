@@ -2,8 +2,10 @@ import json
 from pathlib import Path
 from functools import lru_cache
 from importlib.resources import files
+from app.sql_lineage_parser import PROJECT_ROOT, load_sql_lineage, parse_sql_lineage
 
-LOAN_MODEL_PATH = Path(__file__).resolve().parents[3] / "fibo" / "loan" / "neo4j_importer_model.json"
+
+LOAN_MODEL_PATH = PROJECT_ROOT / "fibo" / "loan" / "neo4j_importer_model.json"
 
 @lru_cache(maxsize=1)
 def _load(mtime_ns: int) -> dict[str, list[dict[str, str]]]:
