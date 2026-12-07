@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.engine import Connection
 
-from ..db.conn.conn_pg import get_pg_async_conn
+from ..db.conn.conn_pg import get_pg_sync_conn
 from ..schemas.sch_legacy_fibo_mapping import MappingInput
 from ..services import ser_legacy_fibo_mapping as service
 from ..services.errors import MappingNotFoundError, MappingValidationError
@@ -24,12 +24,12 @@ def list_legacy_sources():
 
 
 @legacyFiboRouter.get("/mappings")
-def list_mappings(conn: Connection = Depends(get_pg_async_conn)):
+def list_mappings(conn: Connection = Depends(get_pg_sync_conn)):
     return service.list_mappings(conn)
 
 
 @legacyFiboRouter.post("/mappings")
-def create_mapping(mapping: MappingInput, conn: Connection = Depends(get_pg_async_conn)):
+def create_mapping(mapping: MappingInput, conn: Connection = Depends(get_pg_sync_conn)):
     try:
         return service.create_mapping(conn, mapping)
     except MappingValidationError as exc:
@@ -38,7 +38,7 @@ def create_mapping(mapping: MappingInput, conn: Connection = Depends(get_pg_asyn
 
 @legacyFiboRouter.put("/mappings/{mapping_id}")
 def update_mapping(
-    mapping_id: int, mapping: MappingInput, conn: Connection = Depends(get_pg_async_conn)
+    mapping_id: int, mapping: MappingInput, conn: Connection = Depends(get_pg_sync_conn)
 ):
     try:
         return service.update_mapping(conn, mapping_id, mapping)
@@ -49,7 +49,7 @@ def update_mapping(
 
 
 @legacyFiboRouter.delete("/mappings/{mapping_id}")
-def delete_mapping(mapping_id: int, conn: Connection = Depends(get_pg_async_conn)):
+def delete_mapping(mapping_id: int, conn: Connection = Depends(get_pg_sync_conn)):
     try:
         service.delete_mapping(conn, mapping_id)
     except MappingNotFoundError as exc:
