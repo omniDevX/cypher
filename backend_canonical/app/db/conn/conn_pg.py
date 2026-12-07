@@ -22,7 +22,7 @@ pg_engine_async = create_async_engine(
 pg_engine_sync = create_engine(PG_SYNC, pool_pre_ping=True)
 
 
-async def get_pg_sync_conn():
+async def get_pg_async_conn():
     async with pg_engine_async.connect() as conn, conn.begin(): # creates a connection and transaction
         yield conn  # ④ 把连接交给 endpoint
 
