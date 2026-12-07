@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from .neo4j import rouAI
-from .legacy_fibo_mapping import legacyFiboRouter
-from .sql_lineage import sqlLineageRouter
+from .api_legacy_fibo_mapping import legacyFiboRouter
+from .api_sql_lineage import sqlLineageRouter
 
 rou = APIRouter()
 
