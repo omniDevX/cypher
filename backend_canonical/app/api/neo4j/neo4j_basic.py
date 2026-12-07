@@ -1,72 +1,60 @@
 from __future__ import annotations
 
-import logging
-import os
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.conn.conn_fibo_graph import FiboGraphConnector
-from app.config import get_settings_singleton
+from app.db.conn.conn_pg import get_pg_async_session
+from app.db.repo.repo_cypher_query import SavedQueryRepo
+from app.schemas.sch_cypher_query import DeleteResult, SavedQueryCreate, SavedQueryOut
+from app.services.ser_cypher_query import SavedQueryService
 
 neo4jRou = APIRouter()
 neo4jconn = FiboGraphConnector()
-logger = logging.getLogger("app.http")
-settings = get_settings_singleton()
-PG_PSYCOPG2 = os.getenv("PG_PSYCOPG2") or os.getenv("DATABASE_URL") or settings.PG_PSYCOPG2
-if PG_PSYCOPG2.startswith("postgresql+asyncpg://"):
-    PG_PSYCOPG2 = PG_PSYCOPG2.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
-pg_engine = create_engine(PG_PSYCOPG2, pool_pre_ping=True)
+
 
 class CypherRequest(BaseModel):
     cypher: str
     parameters: dict[str, Any] = Field(default_factory=dict)
 
 
-class SavedQueryRequest(BaseModel):
-    name: str
-    cypher: str
+# ---- dependency wiring ----
+def get_saved_query_service(
+    session: AsyncSession = Depends(get_pg_async_session),
+) -> SavedQueryService:
+    return SavedQueryService(SavedQueryRepo(session))
 
+
+# ---- routes ----
 @neo4jRou.post("/query")
 def run_cypher(request: CypherRequest):
     return neo4jconn.run(request.cypher, request.parameters)
 
 
-@neo4jRou.get("/saved-queries")
-def list_saved_queries():
-    with pg_engine.connect() as connection:
-        rows = connection.execute(text(
-            "SELECT id, name, cypher, created_at FROM saved_cypher_queries ORDER BY created_at DESC, id DESC"
-        )).mappings().all()
-        return [
-            {
-                "id": row["id"],
-                "name": row["name"],
-                "cypher": str(row["cypher"]),
-                "created_at": row["created_at"],
-            }
-            for row in rows
-        ]
+@neo4jRou.get("/saved-queries", response_model=list[SavedQueryOut])
+async def list_saved_queries(
+    svc: SavedQueryService = Depends(get_saved_query_service),
+):
+    return await svc.list_queries()
 
 
-@neo4jRou.post("/saved-queries")
-def save_query(request: SavedQueryRequest):
-    with pg_engine.begin() as connection:
-        row = connection.execute(
-            text("INSERT INTO saved_cypher_queries (name, cypher) VALUES (:name, :cypher) "
-                 "RETURNING id, name, cypher, created_at"),
-            {"name": request.name, "cypher": request.cypher},
-        ).mappings().one()
-        return dict(row)
+@neo4jRou.post("/saved-queries", response_model=SavedQueryOut, status_code=201)
+async def save_query(
+    body: SavedQueryCreate,
+    svc: SavedQueryService = Depends(get_saved_query_service),
+):
+    try:
+        return await svc.save_query(body)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
 
-@neo4jRou.delete("/saved-queries/{query_id}")
-def delete_saved_query(query_id: int):
-    with pg_engine.begin() as connection:
-        result = connection.execute(
-            text("DELETE FROM saved_cypher_queries WHERE id = :query_id"),
-            {"query_id": query_id},
-        )
-        return {"deleted": result.rowcount == 1}
+@neo4jRou.delete("/saved-queries/{query_id}", response_model=DeleteResult)
+async def delete_saved_query(
+    query_id: int,
+    svc: SavedQueryService = Depends(get_saved_query_service),
+):
+    return DeleteResult(deleted=await svc.delete_query(query_id))

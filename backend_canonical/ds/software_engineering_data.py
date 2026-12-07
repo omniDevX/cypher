@@ -19,9 +19,9 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 
 def _database_url() -> URL:
-    value = os.getenv("PG_PSYCOPG2") or os.getenv("DATABASE_URL")
+    value = os.getenv("PG_SYNC") or os.getenv("DATABASE_URL")
     if not value:
-        raise RuntimeError("Set PG_PSYCOPG2 (or DATABASE_URL) in ontology_knowledgegraph/.env")
+        raise RuntimeError("Set PG_SYNC (or DATABASE_URL) in ontology_knowledgegraph/.env")
     url = make_url(value)
     if url.drivername == "postgresql":
         url = url.set(drivername="postgresql+psycopg")
