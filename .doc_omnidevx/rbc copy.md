@@ -6,6 +6,21 @@ You will own both sides of the application: the backend services and pipelines, 
 
 Responsibilities
 • Design and build Python backend services and REST/Fast APIs, including event-driven pipelines that react to UI edits (re-validation, re-indexing, impact analysis).
+
+
+
+
+
+* UI edits are handled synchronously; there is no queue, background worker, webhook, message broker, or out-of-process event pipeline.
+* Re-indexing is not explicitly implemented.
+* Impact analysis is limited to unresolved lineage/mappings; there is no downstream dependency or blast-radius analysis workflow.
+* No meaningful automated test suite or CI/CD configuration was found.
+* No production SSO, viewer/editor/steward/admin RBAC enforcement, or edit audit trail was found.
+* Container/deployment manifests were not found.
+
+
+
+
 • Build a responsive React and TypeScript front end, following the client's existing UI standards.
 
 • Model and query graph data in Neo4j (Cypher), working with the knowledge graph architect on schema, constraints and performance.
@@ -32,3 +47,23 @@ Nice to have
 • SQL parsing or static code analysis.
 • Azure AI services; on-premises or VDI-based delivery.
 • Banking or capital markets domain exposure.
+
+
+
+
+Proposed plan
+The best fit is the existing mapping workflow: the UI saves a mapping, then directly calls the graph-sync endpoint. That’s a synchronous pipeline today, visible in LegacyFiboMapping.tsx. I’d make that workflow asynchronous and Kafka-backed.
+
+Add local Kafka infrastructure. Configure a local Kafka broker in KRaft mode and add a Python producer/consumer dependency. I didn’t find container orchestration files in the repo, so this would include a minimal local-dev setup.
+
+Add a PostgreSQL outbox. When mapping create, update, or delete succeeds in legacy_fibo_mapping.py, write a mapping.changed event in the same database transaction. The API should not publish directly to Kafka; the outbox prevents losing an event if the database commits but Kafka is unavailable.
+
+Publish outbox events to Kafka. A separate publisher process sends pending events to one governance topic, keyed by source reference. It marks an event published only after Kafka acknowledges it. Delivery is at-least-once, so duplicates are expected and handled safely.
+
+Process events in a worker. A Kafka consumer reloads the latest mapping state, revalidates it, and calls the existing lineage-to-Neo4j sync logic in sql_lineage.py. Then it records job status and errors in PostgreSQL. Replaying a failed event must be safe; use deterministic, idempotent graph updates.
+
+Update the UI for async work. Remove its direct sync call after save/delete. Have the API return a job/event ID, then let the UI poll a job-status endpoint and show processing, success, or failure. Keep the existing manual sync endpoint for recovery/admin use.
+
+Test reliability, not just the happy path. Cover transaction rollback, duplicate delivery, retries, stale events, worker restart, and Neo4j failure. Start with a local Kafka integration test; keep unit tests for event processing and API behavior.
+
+I’d keep re-indexing and deeper impact analysis out of the first implementation unless you can identify a concrete index or dependency graph the app should update. First establish reliable edit → validate → Neo4j-sync processing; then add separate Kafka consumer groups for additional downstream work. This avoids claiming the current mapping sync already provides those capabilities.
